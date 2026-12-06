@@ -1,0 +1,29 @@
+name: Build Ayush -FX
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Configure and Build Ayush -FX
+        run: cmake -B build -A x64 && cmake --build build --config Release --parallel
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ayush-FX-Windows-x64
+          path: |
+            build/AyushFX_artefacts/Release/VST3/*.vst3
+            build/AyushFX_artefacts/Release/Standalone/*.exe
